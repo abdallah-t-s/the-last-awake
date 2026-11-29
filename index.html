@@ -57,7 +57,7 @@ h1{font-size:clamp(30px,8vw,56px);font-weight:800;color:#e4ecff;text-shadow:0 0 
   <button class="btn" id="helpB" style="font-size:15px;padding:8px 24px">إزاي تلعب؟</button>
   <div class="help hidden" id="help">
     <b>الفكرة:</b> الساعة 12 بالليل، كل سكان المدينة نايمين وأنت الوحيد اللي صاحي. اجمع 5 أدلة عشان تفهم إيه اللي حصل، وبعدين روح للراديو في آخر الشارع.<br><br>
-    <b>الحركة:</b> WASD أو الأسهم، الماوس للنظر (اضغط على الشاشة عشان يتثبت). على الموبايل: الجويستيك اليسار وسحب الصباع اليمين للنظر.<br>
+    <b>الحركة:</b> WASD أو الأسهم (Shift للجري، بس بيتعبك والمراقب بيسمع خطواتك)، الماوس للنظر (اضغط على الشاشة عشان يتثبت). على الموبايل: الجويستيك اليسار وسحب الصباع اليمين للنظر.<br>
     <b>المصباح:</b> F أو زر 🔦. البطارية بتخلص، دوّر على بطاريات خضرا.<br>
     <b>التفاعل:</b> E أو زر «تفاعل» وأنت بتبص على حاجة مضيئة.<br>
     <b>المراقب:</b> لو شفت عينين حمرا في الضلمة… ما تدّيهاش ضهرك. هو بيقف لما النور عليه، وبيتحرك لما تبعد.<br>
@@ -462,25 +462,27 @@ function finish() {
 }
 
 const _v = new THREE.Vector3(), _f = new THREE.Frustum(), _m = new THREE.Matrix4(), _fw = new THREE.Vector3();
+let stamina = 100, sprinting = false, staminaEl = null;
 function update(dt) {
   if (ended || caught) return;
+  if (!staminaEl) { staminaEl = document.createElement('div'); staminaEl.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:140px;height:5px;border-radius:3px;background:rgba(255,255,255,.12);z-index:6;pointer-events:none;overflow:hidden'; staminaEl.innerHTML = '<div style="height:100%;width:100%;background:#9fd0ff"></div>'; document.body.appendChild(staminaEl); }
   clock += dt * (300 / 900);
   if (clock >= 300) { catchPlayer('الفجر طلع قبل ما تخلص.'); return; }
   // movement
   let ix = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0) + joy.x;
   let iz = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0) + joy.y;
   const mg = Math.hypot(ix, iz); if (mg > 1) { ix /= mg; iz /= mg; }
-  const sp = 3.1; const sn = Math.sin(yaw), cs = Math.cos(yaw);
+  const wantSprint = !!keys.shift && mg > 0.15 && stamina > 4; sprinting = wantSprint; const sp = sprinting ? 4.9 : 3.1; stamina = sprinting ? Math.max(0, stamina - 26 * dt) : Math.min(100, stamina + (mg > 0.15 ? 9 : 18) * dt); staminaEl.firstChild.style.width = stamina + '%'; staminaEl.style.opacity = stamina > 98 ? 0 : 0.9; const sn = Math.sin(yaw), cs = Math.cos(yaw);
   const vx = (ix * cs + iz * sn) * sp * dt, vz = (-ix * sn + iz * cs) * sp * dt;
   if (!blocked(P.x + vx, P.z)) P.x += vx; if (!blocked(P.x, P.z + vz)) P.z += vz;
   const moving = mg > 0.15; bob += moving ? dt * 9 : 0;
-  stepT -= dt; if (moving && stepT <= 0) { stepT = 0.42; step(roomName() !== 'الشارع'); }
+  stepT -= dt; if (moving && stepT <= 0) { stepT = sprinting ? 0.27 : 0.42; step(roomName() !== 'الشارع'); }
   camera.position.set(P.x, EYE + (moving ? Math.sin(bob) * 0.035 : Math.sin(performance.now() / 900) * 0.006), P.z);
-  camera.rotation.set(pitch, yaw, 0);
+  camera.rotation.set(pitch, yaw, 0); if (watcher.userData.on) { const dw = Math.hypot(watcher.position.x - P.x, watcher.position.z - P.z); if (dw < 7) { const k = (7 - dw) / 7 * 0.012; camera.position.x += (Math.random() - 0.5) * k; camera.position.y += (Math.random() - 0.5) * k; } }
   // flashlight
   if (lightOn) { battery -= dt * 0.35; lightUse += dt; if (battery <= 0) { battery = 0; lightOn = false; say('المصباح فصل. دوّر على بطاريات.', 4000); } }
   flick = battery < 15 ? (Math.random() < 0.12 ? 0.25 : 1) : 1;
-  spot.intensity = lightOn ? 90 * flick : 0;
+  let nearW = 99; if (watcher.userData.on) nearW = Math.hypot(watcher.position.x - P.x, watcher.position.z - P.z); if (nearW < 8 && Math.random() < 0.16) flick *= 0.2; spot.intensity = lightOn ? 90 * flick : 0;
   // events
   if (clock >= 25 && !ev.e1) { ev.e1 = true; ev.fl = 2.2; say('أنوار الشارع رمشت كلها مرة واحدة… وبعدين رجعت.', 6000); tone(180, 0.5, 0.07, 'square'); }
   if (ev.fl > 0) { ev.fl -= dt; for (const l of lamps) { const k = Math.random() < 0.5 ? 0.05 : 1; l.pl.intensity = l.base * k; l.bulb.material.emissiveIntensity = 3 * k; } if (ev.fl <= 0) for (const l of lamps) { l.pl.intensity = l.base; l.bulb.material.emissiveIntensity = 3; } }
@@ -503,7 +505,7 @@ function update(dt) {
     camera.getWorldDirection(_fw); const cosA = (wx * _fw.x + wz * _fw.z) / (d || 1);
     const lit = lightOn && inView && d < 30 && cosA > 0.9;
     seen = lit || (d < 3.2 && cosA > 0.2);
-    if (!seen) { const spd = 1.15 + night * 0.25 + lightUse * 0.0015; watcher.position.x -= wx / d * spd * dt; watcher.position.z -= wz / d * spd * dt; watcher.userData.stride = (watcher.userData.stride || 0) + dt * 6; }
+    if (!seen) { const spd = (1.15 + night * 0.25 + lightUse * 0.0015) * (sprinting && d < 15 ? 1.3 : 1); watcher.position.x -= wx / d * spd * dt; watcher.position.z -= wz / d * spd * dt; watcher.userData.stride = (watcher.userData.stride || 0) + dt * 6; }
     const u = watcher.userData; watcher.lookAt(P.x, 0, P.z);
     u.head.rotation.z = seen ? 0 : Math.sin(tn * 7) * 0.12;
     for (let k = 0; k < 2; k++) { u.legs[k].rotation.x = Math.sin((u.stride || 0) + k * Math.PI) * 0.5; u.arms[k].rotation.x = Math.sin((u.stride || 0) + k * Math.PI) * 0.3; }
