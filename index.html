@@ -6,31 +6,37 @@
 <title>آخر شخص صاحي — The Last Awake</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;overflow:hidden;background:#05060a;color:#cfd8e8;font-family:'Segoe UI',Tahoma,Arial,sans-serif}
-canvas{position:fixed;inset:0;display:block;touch-action:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#020307;color:#cfd8e8;font-family:'Segoe UI',Tahoma,Arial,sans-serif}
+canvas#gl{position:fixed;inset:0;display:block;touch-action:none}
 .hidden{display:none!important}
-.overlay{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at center,#10131c 0%,#030407 100%)}
-h1{font-size:clamp(30px,8vw,56px);font-weight:800;color:#dfe8ff;text-shadow:0 0 24px #4a6bd0}
+.overlay{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at center,#0c0f18 0%,#010204 100%)}
+h1{font-size:clamp(30px,8vw,56px);font-weight:800;color:#e4ecff;text-shadow:0 0 28px #3355aa}
 .sub{color:#7d8aa8;margin:10px 0 4px}
-.en{color:#46506b;letter-spacing:4px;font-size:13px;margin-bottom:28px;direction:ltr}
-.btn{background:#1b2338;color:#dfe8ff;border:1px solid #3a4a74;border-radius:12px;padding:13px 40px;font-size:18px;font-family:inherit;cursor:pointer;margin:6px}
-.btn:active{transform:scale(.96)}
-.help{max-width:520px;text-align:right;background:#0c1019;border:1px solid #28324d;border-radius:14px;padding:14px 18px;margin-top:12px;line-height:1.9;font-size:14px;max-height:48vh;overflow:auto}
+.en{color:#46506b;letter-spacing:4px;font-size:13px;margin-bottom:26px;direction:ltr}
+.btn{background:#161d30;color:#e4ecff;border:1px solid #34456e;border-radius:12px;padding:13px 40px;font-size:18px;font-family:inherit;cursor:pointer;margin:6px}
+.btn[disabled]{opacity:.4}
+.help{max-width:520px;text-align:right;background:#090c14;border:1px solid #28324d;border-radius:14px;padding:14px 18px;margin-top:12px;line-height:1.9;font-size:14px;max-height:46vh;overflow:auto}
 .help b{color:#9db6ff}
-#hud{position:fixed;top:0;right:0;left:0;z-index:10;display:flex;gap:8px;padding:8px 10px;pointer-events:none;flex-wrap:wrap}
-.pill{background:rgba(8,10,16,.8);border:1px solid #28324d;border-radius:9px;padding:3px 10px;font-size:13px}
-#msg{position:fixed;bottom:130px;right:50%;transform:translateX(50%);z-index:12;width:min(560px,92vw);background:rgba(6,8,14,.92);border:1px solid #3a4a74;border-radius:12px;padding:12px 16px;line-height:1.8;font-size:15px;text-align:right}
-#hint{position:fixed;bottom:100px;right:50%;transform:translateX(50%);z-index:11;font-size:13px;color:#9db6ff;background:rgba(6,8,14,.8);padding:3px 12px;border-radius:9px}
-#joy{position:fixed;bottom:18px;left:18px;width:110px;height:110px;border-radius:50%;border:2px solid #28324d;background:rgba(20,26,40,.35);z-index:12;touch-action:none}
+#vig{position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(0,0,0,.65) 100%)}
+#grain{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:.07;mix-blend-mode:overlay;width:100%;height:100%}
+#blood{position:fixed;inset:0;pointer-events:none;z-index:7;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 35%,rgba(140,0,0,.8) 100%);opacity:0}
+#hud{position:fixed;top:0;right:0;left:0;z-index:10;display:flex;gap:8px;padding:10px;pointer-events:none;flex-wrap:wrap}
+.pill{background:rgba(5,7,12,.7);border:1px solid #28324d;border-radius:9px;padding:3px 10px;font-size:13px}
+#cross{position:fixed;top:50%;left:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:rgba(255,255,255,.55);z-index:9;pointer-events:none}
+#msg{position:fixed;bottom:150px;right:50%;transform:translateX(50%);z-index:12;width:min(580px,92vw);background:rgba(4,6,10,.88);border:1px solid #34456e;border-radius:10px;padding:12px 16px;line-height:1.85;font-size:15px;text-align:right}
+#hint{position:fixed;bottom:110px;right:50%;transform:translateX(50%);z-index:11;font-size:13px;color:#9db6ff;background:rgba(4,6,10,.8);padding:3px 12px;border-radius:9px}
+#joy{position:fixed;bottom:18px;left:18px;width:110px;height:110px;border-radius:50%;border:2px solid #28324d;background:rgba(20,26,40,.3);z-index:12;touch-action:none}
 #knob{position:absolute;width:46px;height:46px;border-radius:50%;background:rgba(120,150,230,.5);left:32px;top:32px}
-.act{position:fixed;bottom:24px;z-index:12;width:78px;height:78px;border-radius:50%;border:2px solid #3a4a74;background:rgba(27,35,56,.7);color:#dfe8ff;font-size:15px;font-family:inherit;touch-action:none}
-#bAct{right:18px}#bLight{right:108px;bottom:34px;width:64px;height:64px}
+.act{position:fixed;z-index:12;border-radius:50%;border:2px solid #34456e;background:rgba(22,29,48,.7);color:#e4ecff;font-size:15px;font-family:inherit;touch-action:none}
+#bAct{right:18px;bottom:28px;width:76px;height:76px}#bLight{right:104px;bottom:40px;width:62px;height:62px}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:20;transition:opacity 1.2s}
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
-<div id="fade"></div>
+<canvas id="gl"></canvas>
+<canvas id="grain" width="160" height="90"></canvas>
+<div id="vig"></div><div id="blood"></div><div id="fade"></div>
+<div id="cross" class="hidden"></div>
 <div id="hud" class="hidden">
   <span class="pill">🕛 <b id="hClock">12:00</b></span>
   <span class="pill">🔦 <b id="hBat">100</b>%</span>
@@ -47,55 +53,243 @@ h1{font-size:clamp(30px,8vw,56px);font-weight:800;color:#dfe8ff;text-shadow:0 0 
   <h1>آخر شخص صاحي</h1>
   <div class="sub">مدينة نُوَم نامت كلها… وأنت لسه صاحي</div>
   <div class="en">THE LAST AWAKE — NIGHT ONE</div>
-  <button class="btn" id="play">ابدأ الليلة الأولى</button>
+  <button class="btn" id="play" disabled>جاري التحميل…</button>
   <button class="btn" id="helpB" style="font-size:15px;padding:8px 24px">إزاي تلعب؟</button>
   <div class="help hidden" id="help">
     <b>الفكرة:</b> الساعة 12 بالليل، كل سكان المدينة نايمين وأنت الوحيد اللي صاحي. اجمع 5 أدلة عشان تفهم إيه اللي حصل، وبعدين روح للراديو في آخر الشارع.<br><br>
-    <b>الحركة:</b> أسهم أو WASD (على الموبايل: الجويستيك اليسار).<br>
-    <b>المصباح:</b> زر F أو زر 🔦. بيتجه ناحية الماوس (أو ناحية حركتك). البطارية بتخلص، دوّر على بطاريات.<br>
-    <b>التفاعل:</b> زر E أو زر «تفاعل» جنب الأشياء المضيئة.<br>
-    <b>المراقب:</b> لو شفت حاجة بتتحرك… ما تدّيهاش ضهرك. هو بيقف لما المصباح عليه، وبيتحرك لما تبعد النور.<br>
-    الليل بيخلص الساعة 5 الفجر. لو لسه ما خلصتش، هتصحى في شقتك وتحاول تاني.
+    <b>الحركة:</b> WASD أو الأسهم، الماوس للنظر (اضغط على الشاشة عشان يتثبت). على الموبايل: الجويستيك اليسار وسحب الصباع اليمين للنظر.<br>
+    <b>المصباح:</b> F أو زر 🔦. البطارية بتخلص، دوّر على بطاريات خضرا.<br>
+    <b>التفاعل:</b> E أو زر «تفاعل» وأنت بتبص على حاجة مضيئة.<br>
+    <b>المراقب:</b> لو شفت عينين حمرا في الضلمة… ما تدّيهاش ضهرك. هو بيقف لما النور عليه، وبيتحرك لما تبعد.<br>
+    الليل بيخلص 5 الفجر. لو لسه ما خلصتش، هتصحى في شقتك وتحاول تاني.<br><br>
+    <span style="color:#6b7690;font-size:12px">الخامات: Poly Haven (CC0). المكتبة: three.js (MIT). الأصوات مولّدة بالكود.</span>
   </div>
 </div>
 
-<script>
-'use strict';
-// آخر شخص صاحي — The Last Awake: Night One. Zero dependencies.
-const TS = 40, MW = 40, MH = 22;
-const map = [];
-for (let y = 0; y < MH; y++) { map.push(new Array(MW).fill(1)); }           // 1 = wall
-function carve(x0, y0, x1, y1, v) { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) map[y][x] = v; }
-// 0 = indoor floor, 2 = street
-carve(1, 1, 7, 7, 0);      // R1 player's flat
-carve(9, 1, 18, 7, 0);     // R2 hall
-carve(21, 1, 29, 7, 0);    // R3 shop
-carve(31, 1, 38, 7, 0);    // R4 pharmacy
-carve(1, 9, 38, 12, 2);    // street
-carve(6, 14, 14, 20, 0);   // R5 taxi office
-carve(24, 14, 36, 20, 0);  // R6 radio station
-map[4][8] = 0;             // door R1-R2
-map[8][13] = 0;            // R2 to street
-map[8][25] = 0;            // shop door
-map[8][34] = 0;            // pharmacy door
-map[8][4] = 0;             // R1 window-door to street (stairs)
-map[13][10] = 0;           // taxi door
-map[13][30] = 0;           // radio door
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const $ = i => document.getElementById(i);
+const TS = 2, WH = 3.4, MW = 40, MH = 22, EYE = 1.62;
+
+// ---------- map (same layout as before) ----------
+const map = []; for (let y = 0; y < MH; y++) map.push(new Array(MW).fill(1));
+const carve = (x0, y0, x1, y1, v) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) map[y][x] = v; };
+carve(1,1,7,7,0); carve(9,1,18,7,0); carve(21,1,29,7,0); carve(31,1,38,7,0);
+carve(1,9,38,12,2); carve(6,14,14,20,0); carve(24,14,36,20,0);
+map[4][8]=0; map[8][13]=0; map[8][25]=0; map[8][34]=0; map[8][4]=0; map[13][10]=0; map[13][30]=0;
 const ROOMS = [
-  { n: 'شقتك', x0: 1, y0: 1, x1: 7, y1: 7 }, { n: 'ممر العمارة', x0: 9, y0: 1, x1: 18, y1: 7 },
-  { n: 'المحل', x0: 21, y0: 1, x1: 29, y1: 7 }, { n: 'الصيدلية', x0: 31, y0: 1, x1: 38, y1: 7 },
-  { n: 'مكتب التاكسي', x0: 6, y0: 14, x1: 14, y1: 20 }, { n: 'محطة الراديو', x0: 24, y0: 14, x1: 36, y1: 20 }
-];
-function wallAt(px, py) {
-  const x = Math.floor(px / TS), y = Math.floor(py / TS);
-  if (x < 0 || y < 0 || x >= MW || y >= MH) return true;
-  return map[y][x] === 1;
+  {n:'شقتك',x0:1,y0:1,x1:7,y1:7},{n:'ممر العمارة',x0:9,y0:1,x1:18,y1:7},{n:'المحل',x0:21,y0:1,x1:29,y1:7},
+  {n:'الصيدلية',x0:31,y0:1,x1:38,y1:7},{n:'مكتب التاكسي',x0:6,y0:14,x1:14,y1:20},{n:'محطة الراديو',x0:24,y0:14,x1:36,y1:20}];
+const tileSolid = (tx, ty) => tx < 0 || ty < 0 || tx >= MW || ty >= MH || map[ty][tx] === 1;
+const W2T = v => Math.floor(v / TS);
+const T2W = t => (t + 0.5) * TS;
+
+// extra solid boxes (furniture, cars): [cx,cz,hx,hz]
+const boxes = [];
+
+// ---------- renderer ----------
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.4;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const FOG = 0x04060b;
+scene.background = new THREE.Color(FOG); scene.fog = new THREE.FogExp2(FOG, 0.05);
+const camera = new THREE.PerspectiveCamera(72, 1, 0.05, 120);
+camera.rotation.order = 'YXZ'; scene.add(camera);
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+// ---------- textures (Poly Haven, CC0) ----------
+const mgr = new THREE.LoadingManager();
+const tl = new THREE.TextureLoader(mgr); tl.setCrossOrigin('anonymous');
+const PH = 'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/';
+const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+function tex(slug, kind, rx, ry, srgb) {
+  const t = tl.load(PH + slug + '/' + slug + '_' + kind + '_1k.jpg');
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = aniso;
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-function roomOf(px, py) {
-  const x = Math.floor(px / TS), y = Math.floor(py / TS);
-  for (const r of ROOMS) if (x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1) return r.n;
-  return 'الشارع';
+function pbr(slug, rx, ry, extra) {
+  const mm = new THREE.MeshStandardMaterial(Object.assign({ map: tex(slug, 'diff', rx, ry, true), normalMap: tex(slug, 'nor_gl', rx, ry, false), roughness: 0.9, metalness: 0 }, extra || {}));
+  mm.userData.slug = slug; return mm;
 }
+const mBrick = pbr('brick_wall_10', 1, 1.7, { color: 0x9a8e88 });
+const mWood = pbr('wood_floor_deck', 1, 1, { color: 0xb8a58f, roughness: 0.7 });
+const mAsph = pbr('asphalt_02', 1, 1, { color: 0x8b8b92, roughness: 0.95 });
+const mConc = pbr('concrete_floor_02', 1, 1, { color: 0xa0a0a6 });
+const mPlaster = pbr('beige_wall_001', 2, 2, { color: 0x8c8780 });
+const std = (c, r, m, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r == null ? 0.8 : r, metalness: m || 0, emissive: e || 0x000000 });
+
+// ---------- world geometry ----------
+const world = new THREE.Group(); scene.add(world);
+function addMesh(geo, mat, x, y, z, cast = true, recv = true) {
+  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = recv; world.add(m); return m;
+}
+// walls: instanced boxes only where a wall touches walkable space
+const wallTiles = [];
+for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+  if (map[y][x] !== 1) continue;
+  let near = false;
+  for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1; dx++) if (!tileSolid(x + dx, y + dy)) { near = true; break; }
+  if (near) wallTiles.push([x, y]);
+}
+{
+  const g = new THREE.BoxGeometry(TS, WH, TS);
+  const im = new THREE.InstancedMesh(g, mBrick, wallTiles.length);
+  const mat4 = new THREE.Matrix4(), col = new THREE.Color();
+  wallTiles.forEach(([x, y], i) => {
+    mat4.setPosition(T2W(x), WH / 2, T2W(y)); im.setMatrixAt(i, mat4);
+    const v = 0.85 + ((x * 7 + y * 13) % 5) * 0.06; col.setRGB(v, v * 0.97, v * 0.95); im.setColorAt(i, col);
+  });
+  im.castShadow = true; im.receiveShadow = true; world.add(im);
+}
+// floors
+function floorPlane(x0, y0, x1, y1, mat, rep, y = 0) {
+  const w = (x1 - x0 + 1) * TS, d = (y1 - y0 + 1) * TS;
+  const m = mat.clone();
+  { const sl = mat.userData.slug; m.map = tex(sl, 'diff', w / rep, d / rep, true); m.normalMap = tex(sl, 'nor_gl', w / rep, d / rep, false); }
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(w, d), m);
+  p.rotation.x = -Math.PI / 2; p.position.set(x0 * TS + w / 2, y, y0 * TS + d / 2); p.receiveShadow = true; world.add(p);
+  return p;
+}
+for (const r of ROOMS) {
+  floorPlane(r.x0, r.y0, r.x1, r.y1, mWood, 2.5);
+  const c = floorPlane(r.x0, r.y0, r.x1, r.y1, mPlaster, 3, WH); c.rotation.x = Math.PI / 2; c.castShadow = true; c.material.side = THREE.DoubleSide;
+}
+for (const [x, y] of [[8,4],[13,8],[25,8],[34,8],[4,8],[10,13],[30,13]]) {   // doorway floors
+  floorPlane(x, y, x, y, mWood, 2.5);
+}
+floorPlane(1, 9, 38, 12, mAsph, 4);
+// ground outside everything
+{
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), std(0x07080c, 1)); g.rotation.x = -Math.PI / 2; g.position.set(MW, -0.05, MH); world.add(g);
+}
+// yellow road markings
+{
+  const mk = std(0xc9b560, 0.7);
+  for (let x = 2; x < 76; x += 4) addMesh(new THREE.BoxGeometry(2, 0.01, 0.16), mk, x + 1, 0.012, 21, false, true);
+}
+
+// ---------- lights ----------
+scene.add(new THREE.HemisphereLight(0x5a74a8, 0x15151c, 1.0));
+const moon = new THREE.DirectionalLight(0x6f8bd0, 0.55);
+moon.position.set(30, 40, 10); moon.target.position.set(40, 0, 22);
+moon.castShadow = true; moon.shadow.mapSize.set(2048, 2048);
+Object.assign(moon.shadow.camera, { left: -50, right: 50, top: 30, bottom: -30, near: 5, far: 120 }); moon.shadow.bias = -0.0006;
+scene.add(moon, moon.target);
+const spot = new THREE.SpotLight(0xfff0d2, 90, 34, 0.46, 0.55, 1.4);
+spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -0.0005; spot.shadow.camera.near = 0.2;
+spot.position.set(0.12, -0.12, 0); camera.add(spot); const spotT = new THREE.Object3D(); spotT.position.set(0, 0, -5); camera.add(spotT); spot.target = spotT;
+// lamp posts along the street
+const lamps = [];
+for (let x = 5; x < 78; x += 18) {
+  const z = 18.4;
+  addMesh(new THREE.CylinderGeometry(0.06, 0.08, 4.4, 8), std(0x1a1c22, 0.5, 0.7), x, 2.2, z);
+  addMesh(new THREE.BoxGeometry(0.9, 0.08, 0.14), std(0x1a1c22, 0.5, 0.7), x + 0.4, 4.4, z);
+  const bulb = addMesh(new THREE.SphereGeometry(0.14, 12, 8), new THREE.MeshStandardMaterial({ color: 0xffe2a8, emissive: 0xffd48a, emissiveIntensity: 3 }), x + 0.7, 4.3, z, false, false);
+  const pl = new THREE.PointLight(0xffd7a0, 40, 26, 1.7); pl.position.set(x + 0.7, 4.0, z); scene.add(pl);
+  lamps.push({ pl, bulb, base: 40 });
+}
+// dim room lamps
+const roomLights = [];
+for (const r of ROOMS) {
+  const cx = (r.x0 + r.x1 + 1) / 2 * TS, cz = (r.y0 + r.y1 + 1) / 2 * TS;
+  const l = new THREE.PointLight(0xffc98a, 3.2, 14, 1.8); l.position.set(cx, 2.6, cz); scene.add(l); roomLights.push(l);
+  addMesh(new THREE.SphereGeometry(0.1, 8, 6), new THREE.MeshStandardMaterial({ color: 0xffd9a0, emissive: 0xffcc80, emissiveIntensity: 1.2 }), cx, 3.25, cz, false, false);
+}
+
+// ---------- props ----------
+function box(cx, cz, w, h, d, mat, y0 = 0, solid = true) {
+  addMesh(new THREE.BoxGeometry(w, h, d), mat, cx, y0 + h / 2, cz);
+  if (solid) boxes.push([cx, cz, w / 2, d / 2]);
+}
+const mCloth = std(0x40485c, 1), mBed = std(0x6d5a4a, 0.8), mLinen = std(0xcfd2d8, 1), mDark = std(0x23262e, 0.6, 0.3);
+const mMetal = std(0x707782, 0.35, 0.8), mWoodProp = pbr('wood_floor_deck', 1, 1, { color: 0x8a6e52 });
+// flat: bed, table, wardrobe
+box(4.8, 3.2, 2.0, 0.5, 3.0, mBed); box(4.8, 3.0, 1.9, 0.18, 2.9, mLinen, 0.5); box(4.0, 2.0, 0.7, 0.14, 0.4, mLinen, 0.62, false);
+box(11.0, 13.2, 2.4, 0.9, 1.0, mWoodProp);          // flat desk (diary) at x~5.5? (placed via clue pos below)
+box(3.2, 12.2, 1.2, 2.2, 0.8, mWoodProp);            // wardrobe
+// shop counter + shelves
+box(48.0, 7.5, 5.0, 1.0, 1.0, mWoodProp); box(43.0, 3.0, 0.7, 2.4, 4.0, mDark); box(57.0, 3.0, 0.7, 2.4, 4.0, mDark);
+// pharmacy counter + shelves
+box(68.0, 11.5, 6.0, 1.0, 1.0, mWoodProp); box(65.0, 3.0, 5.0, 2.4, 0.6, mDark);
+// taxi office desk + chairs
+box(21.0, 35.0, 3.0, 0.8, 1.2, mWoodProp);
+// radio station desk + big radio
+box(61.0, 36.0, 5.0, 0.9, 1.4, mWoodProp);
+{
+  const rd = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.7, 0.5), std(0x3a2e24, 0.6)); body.castShadow = true;
+  const dial = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.18), new THREE.MeshStandardMaterial({ color: 0x113311, emissive: 0x33ff66, emissiveIntensity: 1.6 })); dial.position.set(-0.3, 0.1, 0.26);
+  const sp = new THREE.Mesh(new THREE.CircleGeometry(0.25, 20), std(0x111111, 0.9)); sp.position.set(0.45, 0, 0.26);
+  rd.add(body, dial, sp); rd.position.set(61.0, 1.25, 35.9); scene.add(rd);
+  const rl = new THREE.PointLight(0x55ff88, 3, 7, 2); rl.position.set(61, 1.6, 35.2); scene.add(rl);
+}
+// parked cars on the street
+function car(cx, cz, rot, color) {
+  const g = new THREE.Group();
+  const bodyM = new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.65 });
+  const b = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.7, 1.8), bodyM); b.position.y = 0.65; b.castShadow = b.receiveShadow = true;
+  const c = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.62, 1.6), new THREE.MeshStandardMaterial({ color: 0x0b0e14, roughness: 0.1, metalness: 0.9 })); c.position.set(-0.2, 1.25, 0); c.castShadow = true;
+  g.add(b, c);
+  for (const [x, z] of [[1.3, 0.9], [-1.3, 0.9], [1.3, -0.9], [-1.3, -0.9]]) {
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.26, 16), std(0x0c0c0c, 0.9)); w.rotation.x = Math.PI / 2; w.position.set(x, 0.34, z); w.castShadow = true; g.add(w);
+  }
+  g.position.set(cx, 0, cz); g.rotation.y = rot; scene.add(g);
+  boxes.push([cx, cz, 2.2, 1.0]);
+}
+car(24, 22.4, 0, 0x6b1f1f); car(58, 20.2, 0.05, 0x1f3a5e); car(40, 23.6, 0, 0x4a4a52);
+// crates, bins
+for (const [x, z] of [[16, 25.0], [17.2, 25.4], [44, 24.8], [70, 19.2]]) box(x, z, 1.0, 0.9, 1.0, mWoodProp);
+for (const [x, z] of [[35, 19.2], [75, 25]]) { addMesh(new THREE.CylinderGeometry(0.4, 0.34, 1.0, 12), mMetal, x, 0.5, z); boxes.push([x, z, 0.4, 0.4]); }
+
+// ---------- sleepers ----------
+const sleepers = [];
+function makeSleeper(x, z, ry, y0, name) {
+  const g = new THREE.Group();
+  const skin = std(0xc8a58a, 0.7), cloth = std(0x55607a, 0.95);
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 1.1, 6, 12), cloth); body.rotation.z = Math.PI / 2; body.position.set(0, 0.25, 0); body.castShadow = true;
+  const head = new THREE.Group(); const hm = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), skin); hm.castShadow = true; head.add(hm);
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), skin); nose.position.set(0, 0, 0.15); head.add(nose);
+  head.position.set(0.85, 0.3, 0);
+  const mat = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.15, 0.95), std(0x8a7f70, 1)); mat.position.set(0.1, 0.08, 0); mat.receiveShadow = true;
+  const bl = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.14, 0.7), std(0x3e4a66, 1)); bl.position.set(-0.15, 0.5, 0); bl.castShadow = true;
+  g.add(mat, bl, body, head);
+  g.position.set(x, y0, z); g.rotation.y = ry; scene.add(g);
+  const s = { g, head, body, name, turned: false, x, z }; sleepers.push(s); return s;
+}
+makeSleeper(54.0, 10.0, 0.4, 0, 'أمين المحل'); makeSleeper(66.0, 6.4, -0.3, 0.0, 'الصيدلي'); makeSleeper(16.0, 34.0, 1.0, 0, 'سائق التاكسي');
+
+// ---------- items ----------
+const items = [];
+function addItem(id, kind, n, x, z, y) {
+  let mesh, light;
+  if (kind === 'clue') {
+    mesh = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.02, 0.24), new THREE.MeshStandardMaterial({ color: 0xe9e3d0, emissive: 0xffe9a0, emissiveIntensity: 0.55, roughness: 0.9 }));
+    mesh.rotation.y = 0.5;
+  } else if (kind === 'bat') {
+    mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.2, 12), new THREE.MeshStandardMaterial({ color: 0x1f6b2e, emissive: 0x44ff66, emissiveIntensity: 0.9, metalness: 0.5, roughness: 0.4 })); mesh.rotation.z = Math.PI / 2;
+  } else {
+    mesh = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 8), new THREE.MeshStandardMaterial({ color: 0x331a00, emissive: 0xff8833, emissiveIntensity: 1.5 }));
+  }
+  mesh.position.set(x, y, z); mesh.castShadow = true; scene.add(mesh);
+  light = { visible: true };
+  items.push({ id, kind, n, x, z, y, mesh, light, done: false });
+}
+addItem('c1', 'clue', 1, 3.8 * TS, 3.0 * TS, 0.7);
+addItem('c2', 'clue', 2, 13.5 * TS, 1.3 * TS, 1.3);
+addItem('c3', 'clue', 3, 24.0 * TS, 3.75 * TS, 1.08);
+addItem('c4', 'clue', 4, 34.0 * TS, 5.75 * TS, 1.08);
+addItem('c5', 'clue', 5, 10.5 * TS, 17.5 * TS, 0.86);
+addItem('b1', 'bat', 0, 16.5 * TS, 5.5 * TS, 0.9);
+addItem('b2', 'bat', 0, 22.5 * TS, 6.5 * TS, 0.9);
+addItem('rad', 'radio', 0, 30.5 * TS, 18 * TS, 1.75);
+// the three clue tables (flat, shop, taxi) — small side tables so papers rest on something
+box(3.8 * TS, 3.0 * TS - 0.0, 1.2, 0.66, 0.8, mWoodProp);
 
 const clueText = {
   1: '📄 دفتر يوميات على السرير: «كل ليلة بصحى والمدينة اتغيرت حاجة فيها. النهارده الساعة وقفت 12:00 ومحدش رجّعها.»',
@@ -105,266 +299,234 @@ const clueText = {
   5: '📄 سجل المشاوير عند التاكسي: «آخر مشوار 12:00، وجهة: محطة الراديو. الراكب ما نزلش.»'
 };
 
-const items = [
-  { id: 'c1', k: 'clue', n: 1, x: 3.5, y: 3.5, r: 40 },
-  { id: 'c2', k: 'clue', n: 2, x: 13.5, y: 2.5, r: 40 },
-  { id: 'c3', k: 'clue', n: 3, x: 24.5, y: 3.5, r: 40 },
-  { id: 'c4', k: 'clue', n: 4, x: 36.5, y: 5.5, r: 40 },
-  { id: 'c5', k: 'clue', n: 5, x: 10.5, y: 17.5, r: 40 },
-  { id: 'b1', k: 'bat', x: 16.5, y: 5.5, r: 34 },
-  { id: 'b2', k: 'bat', x: 22.5, y: 6.5, r: 34 },
-  { id: 'rad', k: 'radio', x: 30.5, y: 18, r: 46 }
-].map(i => Object.assign(i, { px: i.x * TS, py: i.y * TS, done: false }));
-const sleepers = [
-  { x: 27.0, y: 5.0, name: 'أمين المحل' }, { x: 33.0, y: 3.2, name: 'الصيدلي' }, { x: 8.0, y: 17.0, name: 'سائق التاكسي' }
-].map(s => ({ px: s.x * TS, py: s.y * TS, name: s.name, turned: false }));
-
-let cv, ctx, dk, dctx, W, H, started = false;
-let P, cam, keys = {}, aim = 0, mouse = null, joy = { x: 0, y: 0, on: false }, lightOn = true, battery = 100;
-let clock = 0;               // game minutes since midnight (0..300)
-let clues = 0, night = 1, ended = false;
-let watcher = null, ev = {}, shake = 0, msgT = 0, lightUse = 0, seen = false, near = null, ac = null, hb = 0;
-
-function $(i) { return document.getElementById(i); }
-function say(t, ms) { const m = $('msg'); m.textContent = t; m.classList.remove('hidden'); msgT = ms || 6000; }
-function fmt(m) { const h = Math.floor(m / 60), mm = Math.floor(m % 60); return (h === 0 ? 12 : h) + ':' + (mm < 10 ? '0' : '') + mm; }
+// ---------- watcher ----------
+const watcher = new THREE.Group();
+{
+  const skin = new THREE.MeshStandardMaterial({ color: 0x0b0b0e, roughness: 0.6 });
+  const pale = new THREE.MeshStandardMaterial({ color: 0xcfcfd6, roughness: 0.5 });
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.12, 1.1, 10), skin); torso.position.y = 1.35;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 10), pale); head.position.y = 2.05; head.scale.set(0.8, 1.15, 0.8);
+  const eyeM = new THREE.MeshBasicMaterial({ color: 0xff2020 });
+  const e1 = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), eyeM), e2 = e1.clone();
+  e1.position.set(-0.06, 2.08, 0.12); e2.position.set(0.06, 2.08, 0.12);
+  const legs = []; for (const s of [-1, 1]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.04, 0.95, 8), skin); l.position.set(s * 0.09, 0.47, 0); legs.push(l); }
+  const arms = []; for (const s of [-1, 1]) { const a = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.03, 1.3, 8), skin); a.position.set(s * 0.26, 1.25, 0); a.rotation.z = s * 0.06; arms.push(a); }
+  watcher.add(torso, head, e1, e2, ...legs, ...arms);
+  watcher.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  watcher.userData = { head, arms, legs, eyes: [e1, e2] };
+  watcher.visible = false; scene.add(watcher);
+}
 
 // ---------- audio ----------
+let ac = null, master, amb, hbGain;
 function audioInit() {
-  if (ac) return;
+  if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
   try {
     ac = new (window.AudioContext || window.webkitAudioContext)();
-    const o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter();
-    o.type = 'sawtooth'; o.frequency.value = 55; f.type = 'lowpass'; f.frequency.value = 140; g.gain.value = 0.05;
-    o.connect(f); f.connect(g); g.connect(ac.destination); o.start();
-    const o2 = ac.createOscillator(), g2 = ac.createGain(); o2.frequency.value = 0.07; g2.gain.value = 30; o2.connect(g2); g2.connect(f.frequency); o2.start();
+    master = ac.createGain(); master.gain.value = 0.9; master.connect(ac.destination);
+    // wind: filtered noise
+    const nb = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate), d = nb.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const ns = ac.createBufferSource(); ns.buffer = nb; ns.loop = true;
+    const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 380; f.Q.value = 0.6;
+    const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 0.08; lg.gain.value = 140; lfo.connect(lg); lg.connect(f.frequency); lfo.start();
+    amb = ac.createGain(); amb.gain.value = 0.05; ns.connect(f); f.connect(amb); amb.connect(master); ns.start();
+    // low drone
+    const o = ac.createOscillator(), og = ac.createGain(), of = ac.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.value = 43; of.type = 'lowpass'; of.frequency.value = 120; og.gain.value = 0.05; o.connect(of); of.connect(og); og.connect(master); o.start();
+    const o2 = ac.createOscillator(); o2.type = 'sine'; o2.frequency.value = 47; const g2 = ac.createGain(); g2.gain.value = 0.03; o2.connect(g2); g2.connect(master); o2.start();
+    hbGain = ac.createGain(); hbGain.gain.value = 1; hbGain.connect(master);
+    window.__noise = nb;
   } catch (e) { ac = null; }
 }
-function beep(freq, dur, vol, type) {
+function tone(freq, dur, vol, type, dest) {
   if (!ac) return;
-  try {
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.type = type || 'sine'; o.frequency.value = freq; g.gain.setValueAtTime(vol || 0.08, ac.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
-    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + dur);
-  } catch (e) {}
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'sine'; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
+  o.connect(g); g.connect(dest || master); o.start(); o.stop(ac.currentTime + dur);
 }
+function thump(vol) { tone(55, 0.16, vol, 'sine', hbGain); setTimeout(() => tone(48, 0.14, vol * 0.8, 'sine', hbGain), 160); }
+function step(indoor) {
+  if (!ac || !window.__noise) return;
+  const s = ac.createBufferSource(); s.buffer = window.__noise; const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = indoor ? 520 : 900;
+  const g = ac.createGain(); g.gain.setValueAtTime(indoor ? 0.22 : 0.14, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.14);
+  s.connect(f); f.connect(g); g.connect(master); s.start(0, Math.random() * 2, 0.16);
+}
+function ring() {
+  if (!ac) return; const p = ac.createStereoPanner ? ac.createStereoPanner() : null;
+  const dest = master; for (let k = 0; k < 6; k++) setTimeout(() => { tone(1320, 0.12, 0.05, 'square', dest); setTimeout(() => tone(1100, 0.12, 0.05, 'square', dest), 130); }, k * 420);
+}
+function whisper() {
+  if (!ac || !window.__noise) return;
+  const s = ac.createBufferSource(); s.buffer = window.__noise; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2200; f.Q.value = 3;
+  const g = ac.createGain(); g.gain.setValueAtTime(0, ac.currentTime); g.gain.linearRampToValueAtTime(0.1, ac.currentTime + 1.2); g.gain.linearRampToValueAtTime(0, ac.currentTime + 3.2);
+  s.connect(f); f.connect(g); g.connect(master); s.start(0, 0, 3.3);
+}
+function click() { tone(900, 0.04, 0.04, 'square'); }
 
-// ---------- game ----------
-function reset(keepProgress) {
-  P = { x: 4 * TS, y: 5 * TS, vx: 0, vy: 0 };
-  cam = { x: P.x, y: P.y };
-  clock = 0; battery = Math.max(battery, 60); lightOn = true;
-  watcher = null; ev = {}; lightUse = 0; shake = 0;
-  for (const s of sleepers) s.turned = false;
-  for (const i of items) if (i.k === 'bat') i.done = false;
-  if (!keepProgress) { clues = 0; night = 1; battery = 100; for (const i of items) i.done = false; }
+// ---------- state ----------
+const keys = {}; let yaw = -Math.PI / 2, pitch = 0, joy = { x: 0, y: 0 }, locked = false;
+let started = false, ended = false, caught = false, lightOn = true, battery = 100, clock = 0, clues = 0, night = 1;
+let msgT = 0, ev = {}, lightUse = 0, stepT = 0, hbT = 0, flick = 0, near = null, bob = 0, visited = new Set(), seen = false;
+const P = new THREE.Vector3(T2W(4), EYE, T2W(4));
+const roomName = () => { const x = W2T(P.x), y = W2T(P.z); for (const r of ROOMS) if (x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1) return r.n; return 'الشارع'; };
+const fmt = m => { const h = Math.floor(m / 60), mm = Math.floor(m % 60); return (h === 0 ? 12 : h) + ':' + (mm < 10 ? '0' : '') + mm; };
+const say = (t, ms) => { const m = $('msg'); m.textContent = t; m.classList.remove('hidden'); msgT = ms || 6000; };
+
+function blocked(px, pz) {
+  const r = 0.34;
+  for (const [dx, dz] of [[-r,-r],[r,-r],[-r,r],[r,r]]) if (tileSolid(W2T(px + dx), W2T(pz + dz))) return true;
+  for (const [cx, cz, hx, hz] of boxes) if (Math.abs(px - cx) < hx + r && Math.abs(pz - cz) < hz + r) return true;
+  return false;
+}
+function resetNight(keep) {
+  P.set(T2W(4), EYE, T2W(4)); yaw = -Math.PI / 2; pitch = 0; clock = 0; lightOn = true; battery = Math.max(battery, 60);
+  watcher.visible = false; watcher.userData.on = false; ev = {}; lightUse = 0;
+  for (const s of sleepers) { s.turned = false; s.head.rotation.set(0, 0, 0); }
+  for (const i of items) if (i.kind === 'bat') { i.done = false; i.mesh.visible = i.light.visible = true; }
+  if (!keep) { clues = 0; night = 1; battery = 100; for (const i of items) { i.done = false; i.mesh.visible = i.light.visible = true; } }
 }
 function startNight() {
   $('fade').style.opacity = 0;
   say(night === 1 ? 'الساعة 12:00. كل الناس نامت في ثانية واحدة… وأنت لسه صاحي. دوّر على أدلة.' : 'ليلة جديدة. المدينة غيّرت حاجات. الأدلة اللي جمعتها لسه معاك.', 7000);
 }
-function collide(nx, ny) {
-  const r = 11;
-  return wallAt(nx - r, ny - r) || wallAt(nx + r, ny - r) || wallAt(nx - r, ny + r) || wallAt(nx + r, ny + r);
-}
-function playerHit(why) {
-  if (ev.caught) return; ev.caught = true;
-  beep(80, 1.2, 0.15, 'sawtooth'); $('fade').style.opacity = 1;
-  setTimeout(() => {
-    night++; $('hNight').textContent = night;
-    reset(true); watcher = null; startNight(); ev.caught = false;
-    say(why + ' صحيت في شقتك. الليلة ' + night + '.', 7000);
-  }, 1400);
-}
-function update(dt) {
-  if (ended || ev.caught) return;
-  // clock: 5 game hours in ~15 real minutes
-  clock += dt * (300 / 900);
-  if (clock >= 300) { playerHit('الفجر طلع قبل ما تخلص.'); return; }
-  // movement
-  let ix = (keys.d || keys.ArrowRight ? 1 : 0) - (keys.a || keys.ArrowLeft ? 1 : 0) + joy.x;
-  let iy = (keys.s || keys.ArrowDown ? 1 : 0) - (keys.w || keys.ArrowUp ? 1 : 0) + joy.y;
-  const m = Math.hypot(ix, iy);
-  if (m > 1) { ix /= m; iy /= m; }
-  const sp = 130;
-  const nx = P.x + ix * sp * dt, ny = P.y + iy * sp * dt;
-  if (!collide(nx, P.y)) P.x = nx;
-  if (!collide(P.x, ny)) P.y = ny;
-  if (mouse && !joy.on && !('ontouchstart' in window)) aim = Math.atan2(mouse.y - H / 2, mouse.x - W / 2);
-  else if (m > 0.2) aim = Math.atan2(iy, ix);
-  cam.x += (P.x - cam.x) * Math.min(1, dt * 6); cam.y += (P.y - cam.y) * Math.min(1, dt * 6);
-  // battery
-  if (lightOn) { battery -= dt * 0.35; lightUse += dt; if (battery <= 0) { battery = 0; lightOn = false; say('المصباح فصل. دوّر على بطاريات.', 4000); } }
-  // events
-  if (clock >= 25 && !ev.e1) { ev.e1 = true; say('أنوار الشارع رمشت كلها مرة واحدة… وبعدين رجعت.', 6000); beep(220, 0.6, 0.06, 'square'); shake = 0.6; }
-  if (clock >= 70 && !ev.e2) { ev.e2 = true; say('رنّ موبايل من جوه شقة مقفولة… ورنّ بنفس نغمة موبايلك.', 7000); for (let k = 0; k < 4; k++) setTimeout(() => beep(880, 0.2, 0.07, 'square'), k * 400); }
-  if (clock >= 120 && !ev.e3) { ev.e3 = true; for (const s of sleepers) s.turned = true; say('النايمين… وشوشهم اتحركت ناحيتك. كأنهم عارفين إنك صاحي.', 8000); beep(120, 1, 0.08, 'sawtooth'); }
-  if (clock >= 150 && !watcher) { spawnWatcher(); }
-  // watcher
-  seen = false;
-  if (watcher) {
-    const dx = watcher.x - P.x, dy = watcher.y - P.y, d = Math.hypot(dx, dy);
-    const ang = Math.atan2(dy, dx); let da = Math.abs(((ang - aim + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
-    const inCone = lightOn && d < 300 && da < 0.5;
-    const closeSee = d < 60;
-    seen = inCone || closeSee;
-    if (!seen) {
-      const spd = 34 + night * 8 + lightUse * 0.04;
-      watcher.x -= (dx / d) * spd * dt; watcher.y -= (dy / d) * spd * dt;
-    }
-    if (d < 22) { playerHit('المراقب وصلك.'); return; }
-    // heartbeat
-    hb -= dt; if (d < 260 && hb <= 0) { hb = Math.max(0.35, d / 300); beep(60, 0.18, Math.min(0.2, 0.2 - d / 1800), 'sine'); }
-  }
-  // interact prompt
-  near = null;
-  for (const i of items) { if (!i.done && Math.hypot(i.px - P.x, i.py - P.y) < i.r) { near = i; break; } }
-  const h = $('hint');
-  if (near) { h.textContent = near.k === 'bat' ? 'E: خد البطارية' : near.k === 'radio' ? 'E: شغّل الراديو' : 'E: افحص'; h.classList.remove('hidden'); } else h.classList.add('hidden');
-  if (msgT > 0) { msgT -= dt * 1000; if (msgT <= 0) $('msg').classList.add('hidden'); }
-  if (shake > 0) shake -= dt;
-  $('hClock').textContent = fmt(clock); $('hBat').textContent = Math.round(battery); $('hClues').textContent = clues;
+function catchPlayer(why) {
+  if (caught) return; caught = true; tone(70, 1.4, 0.2, 'sawtooth'); $('fade').style.opacity = 1; $('blood').style.opacity = 1;
+  setTimeout(() => { night++; $('hNight').textContent = night; resetNight(true); startNight(); $('blood').style.opacity = 0; caught = false; say(why + ' صحيت في شقتك. الليلة ' + night + '.', 7000); }, 1500);
 }
 function spawnWatcher() {
-  // spawn on the street, far from the player
-  const sx = P.x < 20 * TS ? 36 * TS : 3 * TS;
-  watcher = { x: sx, y: 10.5 * TS };
-  say('في آخر الشارع… حاجة واقفة. ما كانتش هناك من لحظة.', 7000); beep(98, 1.4, 0.1, 'sawtooth');
+  const wx = P.x < 40 ? 72 : 6; watcher.position.set(wx, 0, 21); watcher.visible = true; watcher.userData.on = true;
+  say('في آخر الشارع… حاجة واقفة. ما كانتش هناك من لحظة.', 7000); tone(98, 1.6, 0.12, 'sawtooth');
 }
 function interact() {
-  if (!near || ended) return;
-  const i = near;
-  if (i.k === 'clue') {
-    i.done = true; clues++; say(clueText[i.n], 11000); beep(520, 0.25, 0.07);
-  } else if (i.k === 'bat') {
-    i.done = true; battery = Math.min(100, battery + 45); say('بطارية. المصباح رجع قوي.', 3000); beep(660, 0.15, 0.07);
-  } else if (i.k === 'radio') {
-    if (clues < 5) { say('الراديو بيشتغل بس بتشويش. محتاج تفهم أكتر… (' + clues + '/5 أدلة)', 6000); return; }
-    finish();
-  }
+  if (!near || ended) return; const i = near; click();
+  if (i.kind === 'clue') { i.done = true; i.mesh.visible = i.light.visible = false; clues++; say(clueText[i.n], 11000); tone(520, 0.3, 0.07); }
+  else if (i.kind === 'bat') { i.done = true; i.mesh.visible = i.light.visible = false; battery = Math.min(100, battery + 45); say('بطارية. المصباح رجع قوي.', 3000); tone(660, 0.15, 0.07); }
+  else if (i.kind === 'radio') { if (clues < 5) say('الراديو بيشتغل بس بتشويش. محتاج تفهم أكتر… (' + clues + '/5 أدلة)', 6000); else finish(); }
 }
 function finish() {
-  ended = true; $('hint').classList.add('hidden'); $('fade').style.opacity = 1;
+  ended = true; $('hint').classList.add('hidden'); $('fade').style.opacity = 1; if (document.exitPointerLock) document.exitPointerLock();
   setTimeout(() => {
-    const m = $('msg'); m.classList.remove('hidden'); m.style.bottom = '50%'; m.style.fontSize = '20px'; m.style.textAlign = 'center';
+    const m = $('msg'); m.classList.remove('hidden'); m.style.bottom = '50%'; m.style.fontSize = '20px'; m.style.textAlign = 'center'; m.style.zIndex = 40;
     m.innerHTML = '📻 صوت من الراديو، صوتك أنت:<br><br>«لا تنم… لو نمت، هتصحى في الليلة اللي بعدها وتنسى إنك كنت صاحي.»<br><br>الليلة الأولى انتهت.<br>المدينة لسه بتتعلم منك.<br><br><button class="btn" style="font-size:15px" onclick="location.reload()">العب تاني</button>';
-    msgT = 0; beep(110, 3, 0.1, 'sawtooth');
-  }, 1500);
+    msgT = 0; tone(110, 3.5, 0.12, 'sawtooth'); whisper();
+  }, 1600);
 }
 
-// ---------- render ----------
-function draw() {
-  ctx.fillStyle = '#05060a'; ctx.fillRect(0, 0, W, H);
-  const sx = (shake > 0 ? (Math.random() - 0.5) * 8 : 0), sy = (shake > 0 ? (Math.random() - 0.5) * 8 : 0);
-  ctx.save(); ctx.translate(W / 2 - cam.x + sx, H / 2 - cam.y + sy);
-  const x0 = Math.max(0, Math.floor((cam.x - W / 2) / TS) - 1), x1 = Math.min(MW - 1, Math.ceil((cam.x + W / 2) / TS) + 1);
-  const y0 = Math.max(0, Math.floor((cam.y - H / 2) / TS) - 1), y1 = Math.min(MH - 1, Math.ceil((cam.y + H / 2) / TS) + 1);
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-    const t = map[y][x];
-    ctx.fillStyle = t === 1 ? '#1a1e2c' : t === 2 ? '#2a2f3a' : '#3a3228';
-    ctx.fillRect(x * TS, y * TS, TS + 1, TS + 1);
-    if (t === 2 && (x + y) % 2 === 0) { ctx.fillStyle = 'rgba(255,255,255,.03)'; ctx.fillRect(x * TS, y * TS, TS, TS); }
-    if (t === 0 && (x + y) % 2 === 0) { ctx.fillStyle = 'rgba(0,0,0,.08)'; ctx.fillRect(x * TS, y * TS, TS, TS); }
-  }
-  // street lamps
-  for (let x = 3; x < 38; x += 7) { ctx.fillStyle = '#e6c46a'; ctx.beginPath(); ctx.arc(x * TS, 9.3 * TS, 4, 0, 7); ctx.fill(); }
-  // room names
-  ctx.fillStyle = 'rgba(180,200,255,.28)'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center';
-  for (const r of ROOMS) ctx.fillText(r.n, ((r.x0 + r.x1 + 1) / 2) * TS, (r.y0 + 0.6) * TS);
+const _v = new THREE.Vector3(), _f = new THREE.Frustum(), _m = new THREE.Matrix4(), _fw = new THREE.Vector3();
+function update(dt) {
+  if (ended || caught) return;
+  clock += dt * (300 / 900);
+  if (clock >= 300) { catchPlayer('الفجر طلع قبل ما تخلص.'); return; }
+  // movement
+  let ix = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0) + joy.x;
+  let iz = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0) + joy.y;
+  const mg = Math.hypot(ix, iz); if (mg > 1) { ix /= mg; iz /= mg; }
+  const sp = 3.1; const sn = Math.sin(yaw), cs = Math.cos(yaw);
+  const vx = (ix * cs + iz * sn) * sp * dt, vz = (-ix * sn + iz * cs) * sp * dt;
+  if (!blocked(P.x + vx, P.z)) P.x += vx; if (!blocked(P.x, P.z + vz)) P.z += vz;
+  const moving = mg > 0.15; bob += moving ? dt * 9 : 0;
+  stepT -= dt; if (moving && stepT <= 0) { stepT = 0.42; step(roomName() !== 'الشارع'); }
+  camera.position.set(P.x, EYE + (moving ? Math.sin(bob) * 0.035 : Math.sin(performance.now() / 900) * 0.006), P.z);
+  camera.rotation.set(pitch, yaw, 0);
+  // flashlight
+  if (lightOn) { battery -= dt * 0.35; lightUse += dt; if (battery <= 0) { battery = 0; lightOn = false; say('المصباح فصل. دوّر على بطاريات.', 4000); } }
+  flick = battery < 15 ? (Math.random() < 0.12 ? 0.25 : 1) : 1;
+  spot.intensity = lightOn ? 90 * flick : 0;
+  // events
+  if (clock >= 25 && !ev.e1) { ev.e1 = true; ev.fl = 2.2; say('أنوار الشارع رمشت كلها مرة واحدة… وبعدين رجعت.', 6000); tone(180, 0.5, 0.07, 'square'); }
+  if (ev.fl > 0) { ev.fl -= dt; for (const l of lamps) { const k = Math.random() < 0.5 ? 0.05 : 1; l.pl.intensity = l.base * k; l.bulb.material.emissiveIntensity = 3 * k; } if (ev.fl <= 0) for (const l of lamps) { l.pl.intensity = l.base; l.bulb.material.emissiveIntensity = 3; } }
+  if (clock >= 70 && !ev.e2) { ev.e2 = true; say('رنّ موبايل من جوه شقة مقفولة… ورنّ بنفس نغمة موبايلك.', 7000); ring(); }
+  if (clock >= 120 && !ev.e3) { ev.e3 = true; for (const s of sleepers) s.turned = true; say('النايمين… وشوشهم اتحركت ناحيتك. كأنهم عارفين إنك صاحي.', 8000); whisper(); }
+  if (clock >= 150 && !watcher.userData.on) spawnWatcher();
   // sleepers
+  const tn = performance.now() / 1000;
   for (const s of sleepers) {
-    ctx.fillStyle = '#6a5a7a'; ctx.fillRect(s.px - 16, s.py - 8, 32, 16);
-    ctx.fillStyle = '#d9b99a'; ctx.beginPath(); ctx.arc(s.px + 20, s.py, 8, 0, 7); ctx.fill();
-    if (s.turned) { ctx.fillStyle = '#ff5a5a'; ctx.fillRect(s.px + 21, s.py - 3, 3, 3); }
-    ctx.fillStyle = '#9db6ff'; ctx.font = '11px sans-serif'; ctx.fillText('z z', s.px, s.py - 14);
-  }
-  // items
-  for (const i of items) {
-    if (i.done) continue;
-    const p = 0.5 + 0.5 * Math.sin(performance.now() / 300);
-    ctx.fillStyle = i.k === 'bat' ? '#7be07b' : i.k === 'radio' ? '#ff9f5a' : '#ffe27a';
-    ctx.globalAlpha = 0.5 + p * 0.5; ctx.beginPath(); ctx.arc(i.px, i.py, 7, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+    s.body.scale.y = 1 + Math.sin(tn * 1.3 + s.x) * 0.03;
+    if (s.turned) s.head.lookAt(P.x, 0.45, P.z);
   }
   // watcher
-  if (watcher) {
-    ctx.fillStyle = seen ? '#e8e8f0' : '#111'; ctx.strokeStyle = '#bcd'; ctx.lineWidth = 1;
-    ctx.fillRect(watcher.x - 7, watcher.y - 22, 14, 36); ctx.strokeRect(watcher.x - 7, watcher.y - 22, 14, 36);
-    ctx.fillStyle = '#ff2a2a'; ctx.fillRect(watcher.x - 4, watcher.y - 16, 3, 3); ctx.fillRect(watcher.x + 1, watcher.y - 16, 3, 3);
+  seen = false;
+  if (watcher.userData.on) {
+    const wx = watcher.position.x - P.x, wz = watcher.position.z - P.z, d = Math.hypot(wx, wz);
+    camera.updateMatrixWorld(); _m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _f.setFromProjectionMatrix(_m);
+    _v.set(watcher.position.x, 1.3, watcher.position.z);
+    const inView = _f.containsPoint(_v);
+    camera.getWorldDirection(_fw); const cosA = (wx * _fw.x + wz * _fw.z) / (d || 1);
+    const lit = lightOn && inView && d < 30 && cosA > 0.9;
+    seen = lit || (d < 3.2 && cosA > 0.2);
+    if (!seen) { const spd = 1.15 + night * 0.25 + lightUse * 0.0015; watcher.position.x -= wx / d * spd * dt; watcher.position.z -= wz / d * spd * dt; watcher.userData.stride = (watcher.userData.stride || 0) + dt * 6; }
+    const u = watcher.userData; watcher.lookAt(P.x, 0, P.z);
+    u.head.rotation.z = seen ? 0 : Math.sin(tn * 7) * 0.12;
+    for (let k = 0; k < 2; k++) { u.legs[k].rotation.x = Math.sin((u.stride || 0) + k * Math.PI) * 0.5; u.arms[k].rotation.x = Math.sin((u.stride || 0) + k * Math.PI) * 0.3; }
+    if (d < 1.0) { catchPlayer('المراقب وصلك.'); return; }
+    hbT -= dt; if (d < 16 && hbT <= 0) { hbT = Math.max(0.4, d / 14); thump(Math.min(0.3, 0.32 - d / 60)); }
+    $('blood').style.opacity = d < 9 ? Math.min(0.55, (9 - d) / 14) : 0;
   }
-  // player
-  ctx.fillStyle = '#9cc0ff'; ctx.beginPath(); ctx.arc(P.x, P.y, 9, 0, 7); ctx.fill();
-  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(P.x, P.y); ctx.lineTo(P.x + Math.cos(aim) * 14, P.y + Math.sin(aim) * 14); ctx.stroke();
-  ctx.restore();
-  // darkness with light cut-outs
-  dctx.globalCompositeOperation = 'source-over'; dctx.clearRect(0, 0, W, H);
-  dctx.fillStyle = 'rgba(2,3,8,0.93)'; dctx.fillRect(0, 0, W, H);
-  dctx.globalCompositeOperation = 'destination-out';
-  const px = W / 2 - cam.x + P.x + sx, py = H / 2 - cam.y + P.y + sy;
-  let g = dctx.createRadialGradient(px, py, 4, px, py, 70); g.addColorStop(0, 'rgba(0,0,0,.85)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-  dctx.fillStyle = g; dctx.beginPath(); dctx.arc(px, py, 70, 0, 7); dctx.fill();
-  if (lightOn) {
-    const flick = battery < 15 ? (Math.random() < 0.15 ? 0.3 : 1) : 1;
-    g = dctx.createRadialGradient(px, py, 10, px, py, 320); g.addColorStop(0, 'rgba(0,0,0,' + (0.98 * flick) + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    dctx.fillStyle = g; dctx.beginPath(); dctx.moveTo(px, py); dctx.arc(px, py, 320, aim - 0.5, aim + 0.5); dctx.closePath(); dctx.fill();
+  // interaction
+  near = null; let best = 3;
+  for (const it of items) {
+    if (it.done) continue; const d = Math.hypot(it.x - P.x, it.z - P.z); if (d > 2.6) continue;
+    const dx = it.x - P.x, dz = it.z - P.z; camera.getWorldDirection(_fw); const c = (_fw.x * dx + _fw.z * dz) / (d || 1);
+    if (c > 0.35 && d < best) { best = d; near = it; }
   }
-  // street lamps glow
-  for (let x = 3; x < 38; x += 7) {
-    const lx = W / 2 - cam.x + x * TS + sx, ly = H / 2 - cam.y + 9.3 * TS + sy;
-    const lg = dctx.createRadialGradient(lx, ly, 2, lx, ly, 70); lg.addColorStop(0, 'rgba(0,0,0,.45)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
-    dctx.fillStyle = lg; dctx.beginPath(); dctx.arc(lx, ly, 70, 0, 7); dctx.fill();
-  }
-  ctx.drawImage(dk, 0, 0);
-  // vignette when watcher near
-  if (watcher) {
-    const d = Math.hypot(watcher.x - P.x, watcher.y - P.y);
-    if (d < 260) { ctx.fillStyle = 'rgba(120,0,0,' + (0.25 * (1 - d / 260)) + ')'; ctx.fillRect(0, 0, W, H); }
-  }
+  const h = $('hint'); if (near) { h.textContent = near.kind === 'bat' ? 'E: خد البطارية' : near.kind === 'radio' ? 'E: شغّل الراديو' : 'E: افحص'; h.classList.remove('hidden'); } else h.classList.add('hidden');
+  for (const it of items) if (!it.done) { it.mesh.position.y = it.y + Math.sin(tn * 2 + it.x) * 0.012; }
+  if (msgT > 0) { msgT -= dt * 1000; if (msgT <= 0) $('msg').classList.add('hidden'); }
+  const rn = roomName(); visited.add(rn);
+  if (amb) amb.gain.value = rn === 'الشارع' ? 0.07 : 0.025;
+  $('hClock').textContent = fmt(clock); $('hBat').textContent = Math.round(battery); $('hClues').textContent = clues;
 }
-let last = 0;
-function loop(ts) {
-  requestAnimationFrame(loop);
-  const dt = Math.min(0.05, (ts - last) / 1000); last = ts;
-  if (!started) return;
-  update(dt); draw();
-}
-function size() { W = cv.width = innerWidth; H = cv.height = innerHeight; dk.width = W; dk.height = H; }
 
-window.addEventListener('load', () => {
-  cv = $('c'); ctx = cv.getContext('2d'); dk = document.createElement('canvas'); dctx = dk.getContext('2d'); size();
-  window.addEventListener('resize', size);
-  window.addEventListener('keydown', e => {
-    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys[k] = true;
-    if (k === 'e' || k === ' ') interact();
-    if (k === 'f') toggleLight();
-  });
-  window.addEventListener('keyup', e => { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false; });
-  cv.addEventListener('mousemove', e => { mouse = { x: e.clientX, y: e.clientY }; });
-  function toggleLight() { if (battery > 0) lightOn = !lightOn; }
-  $('bAct').addEventListener('pointerdown', e => { e.preventDefault(); interact(); });
-  $('bLight').addEventListener('pointerdown', e => { e.preventDefault(); toggleLight(); });
-  // joystick
-  const joyEl = $('joy'), knob = $('knob');
-  function joyMove(e) {
-    const r = joyEl.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    let dx = (e.clientX - cx) / 45, dy = (e.clientY - cy) / 45; const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
-    joy.x = dx; joy.y = dy; knob.style.left = (32 + dx * 32) + 'px'; knob.style.top = (32 + dy * 32) + 'px';
-  }
-  joyEl.addEventListener('pointerdown', e => { joyEl.setPointerCapture(e.pointerId); joy.on = true; joyMove(e); });
-  joyEl.addEventListener('pointermove', e => { if (joy.on) joyMove(e); });
-  const joyEnd = () => { joy.on = false; joy.x = joy.y = 0; knob.style.left = '32px'; knob.style.top = '32px'; };
-  joyEl.addEventListener('pointerup', joyEnd); joyEl.addEventListener('pointercancel', joyEnd);
-  $('helpB').onclick = () => $('help').classList.toggle('hidden');
-  $('play').onclick = () => {
-    audioInit(); reset(false); started = true;
-    $('menu').classList.add('hidden');
-    for (const id of ['hud', 'joy', 'bAct', 'bLight']) $(id).classList.remove('hidden');
-    if (!('ontouchstart' in window)) { $('joy').classList.add('hidden'); $('bAct').classList.add('hidden'); $('bLight').classList.add('hidden'); }
-    startNight();
-  };
-  requestAnimationFrame(t => { last = t; loop(t); });
-  window.__game = { get s() { return { P, clock, clues, night, watcher, battery, ended }; }, update, interact, items, sleepers, setP(x, y) { P.x = x; P.y = y; }, clue: n => { const i = items.find(i => i.n === n); P.x = i.px; P.y = i.py; update(0.01); interact(); } };
-});
+// ---------- input ----------
+addEventListener('keydown', e => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key.toLowerCase(); keys[k] = true; if (k === 'e' || k === ' ') interact(); if (k === 'f' && battery > 0) { lightOn = !lightOn; click(); } });
+addEventListener('keyup', e => { keys[(e.key.length === 1 ? e.key.toLowerCase() : e.key.toLowerCase())] = false; });
+const touch = 'ontouchstart' in window;
+canvas.addEventListener('click', () => { if (started && !touch && !locked && canvas.requestPointerLock) canvas.requestPointerLock(); });
+document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === canvas; });
+addEventListener('mousemove', e => { if (!started) return; if (locked) { yaw -= e.movementX * 0.0022; pitch = Math.max(-1.2, Math.min(1.2, pitch - e.movementY * 0.0022)); } });
+let lookId = null, lx = 0, ly = 0;
+canvas.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && e.clientX > innerWidth * 0.35) { lookId = e.pointerId; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); } });
+canvas.addEventListener('pointermove', e => { if (e.pointerId === lookId) { yaw -= (e.clientX - lx) * 0.005; pitch = Math.max(-1.2, Math.min(1.2, pitch - (e.clientY - ly) * 0.005)); lx = e.clientX; ly = e.clientY; } });
+canvas.addEventListener('pointerup', e => { if (e.pointerId === lookId) lookId = null; });
+$('bAct').addEventListener('pointerdown', e => { e.preventDefault(); interact(); });
+$('bLight').addEventListener('pointerdown', e => { e.preventDefault(); if (battery > 0) { lightOn = !lightOn; click(); } });
+{
+  const joyEl = $('joy'), knob = $('knob'); let on = false;
+  const mv = e => { const r = joyEl.getBoundingClientRect(); let dx = (e.clientX - r.left - r.width / 2) / 45, dy = (e.clientY - r.top - r.height / 2) / 45; const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; } joy.x = dx; joy.y = dy; knob.style.left = 32 + dx * 32 + 'px'; knob.style.top = 32 + dy * 32 + 'px'; };
+  joyEl.addEventListener('pointerdown', e => { joyEl.setPointerCapture(e.pointerId); on = true; mv(e); });
+  joyEl.addEventListener('pointermove', e => { if (on) mv(e); });
+  const end = () => { on = false; joy.x = joy.y = 0; knob.style.left = knob.style.top = '32px'; };
+  joyEl.addEventListener('pointerup', end); joyEl.addEventListener('pointercancel', end);
+}
+$('helpB').onclick = () => $('help').classList.toggle('hidden');
+
+// film grain
+{
+  const g = $('grain'), c = g.getContext('2d'), img = c.createImageData(160, 90);
+  setInterval(() => { for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; } c.putImageData(img, 0, 0); }, 90);
+}
+
+// ---------- boot ----------
+const playBtn = $('play');
+function ready() { playBtn.disabled = false; playBtn.textContent = 'ابدأ الليلة الأولى'; }
+mgr.onLoad = ready; setTimeout(ready, 12000);
+let last = performance.now();
+function loop(now) {
+  requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (started) update(dt);
+  else { camera.position.set(T2W(4), EYE, T2W(4)); camera.rotation.set(0, yaw, 0); }
+  renderer.render(scene, camera);
+}
+playBtn.onclick = () => {
+  audioInit(); resetNight(false); started = true; $('menu').classList.add('hidden');
+  for (const id of ['hud', 'cross']) $(id).classList.remove('hidden');
+  if (touch) for (const id of ['joy', 'bAct', 'bLight']) $(id).classList.remove('hidden');
+  startNight();
+};
+requestAnimationFrame(loop);
+window.__game = { THREE, scene, camera, P, items, sleepers, watcher, update, interact, get s() { return { clock, clues, night, ended, battery, caught, seen, near: near && near.id, yaw, pitch }; },
+  tp(x, z, y) { P.set(x, EYE, z); if (y !== undefined) yaw = y; }, set(k, v) { if (k === 'clock') clock = v; if (k === 'yaw') yaw = v; } };
 </script>
 </body>
 </html>
