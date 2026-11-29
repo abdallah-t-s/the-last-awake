@@ -66,9 +66,16 @@ h1{font-size:clamp(30px,8vw,56px);font-weight:800;color:#e4ecff;text-shadow:0 0 
   </div>
 </div>
 
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 const $ = i => document.getElementById(i);
 const TS = 2, WH = 3.4, MW = 40, MH = 22, EYE = 1.62;
 
@@ -91,7 +98,9 @@ const boxes = [];
 // ---------- renderer ----------
 const canvas = $('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+const QS = new URLSearchParams(location.search).get('q');
+const LOWQ = QS ? QS === 'low' : (matchMedia('(pointer:coarse)').matches || Math.min(screen.width, screen.height) < 700);
+renderer.setPixelRatio(LOWQ ? 1 : Math.min(devicePixelRatio || 1, 1.5));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.4;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -102,6 +111,25 @@ const camera = new THREE.PerspectiveCamera(72, 1, 0.05, 120);
 camera.rotation.order = 'YXZ'; scene.add(camera);
 function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
+// HDRI night sky for reflections (Poly Haven CC0)
+new RGBELoader().setCrossOrigin('anonymous').load('https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/moonless_golf_1k.hdr', t => {
+  t.mapping = THREE.EquirectangularReflectionMapping; scene.environment = t; scene.environmentIntensity = 0.5; scene.background = t; scene.backgroundBlurriness = 0.02; scene.backgroundIntensity = 0.6;
+}, undefined, () => console.warn('hdri failed'));
+// GLB helpers
+const gltfLoader = new GLTFLoader(); gltfLoader.setCrossOrigin('anonymous');
+const PHM = 'https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/';
+const PHBIN = { cardboard_box_01: '4k', vintage_radio_transceiver: '4k' };
+gltfLoader.manager.setURLModifier(u => {
+  let m = u.match(/Models\/gltf\/1k\/([^/]+)\/textures\/(.+)$/); if (m) return 'https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/' + m[1] + '/' + m[2];
+  m = u.match(/Models\/gltf\/1k\/([^/]+)\/([^/]+\.bin)$/); if (m) return 'https://dl.polyhaven.org/file/ph-assets/Models/gltf/' + (PHBIN[m[1]] || '8k') + '/' + m[1] + '/' + m[2];
+  return u;
+});
+const gcache = {};
+function loadGLTF(url) { return gcache[url] || (gcache[url] = new Promise((res, rej) => gltfLoader.load(url, res, undefined, rej))); }
+function shade(o) { o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; if (m.material && m.material.envMapIntensity !== undefined) m.material.envMapIntensity = 0.8; } }); return o; }
+async function phModel(id) { const g = await loadGLTF(PHM + id + '/' + id + '_1k.gltf'); return shade(SkeletonUtils.clone(g.scene)); }
+function groundFit(o, targetH) { const b = new THREE.Box3().setFromObject(o); if (targetH) { o.scale.multiplyScalar(targetH / (b.max.y - b.min.y)); } const b2 = new THREE.Box3().setFromObject(o); o.position.y -= b2.min.y; const c = b2.getCenter(new THREE.Vector3()); o.position.x -= c.x; o.position.z -= c.z; const w = new THREE.Group(); w.add(o); return w; }
+async function place(id, x, z, ry, h, hide) { try { const m = groundFit(await phModel(id), h); m.position.x += x; m.position.z += z; m.rotation.y = ry || 0; scene.add(m); if (hide) hide.forEach(o => o && (o.visible = false)); return m; } catch (e) { console.warn('model failed', id, e); } }
 
 // ---------- textures (Poly Haven, CC0) ----------
 const mgr = new THREE.LoadingManager();
@@ -188,8 +216,9 @@ spot.position.set(0.12, -0.12, 0); camera.add(spot); const spotT = new THREE.Obj
 const lamps = [];
 for (let x = 5; x < 78; x += 18) {
   const z = 18.4;
-  addMesh(new THREE.CylinderGeometry(0.06, 0.08, 4.4, 8), std(0x1a1c22, 0.5, 0.7), x, 2.2, z);
-  addMesh(new THREE.BoxGeometry(0.9, 0.08, 0.14), std(0x1a1c22, 0.5, 0.7), x + 0.4, 4.4, z);
+  const pole = addMesh(new THREE.CylinderGeometry(0.06, 0.08, 4.4, 8), std(0x1a1c22, 0.5, 0.7), x, 2.2, z);
+  const arm = addMesh(new THREE.BoxGeometry(0.9, 0.08, 0.14), std(0x1a1c22, 0.5, 0.7), x + 0.4, 4.4, z);
+  place('street_lamp_01', x, z, Math.PI / 2, 4.8, [pole, arm]);
   const bulb = addMesh(new THREE.SphereGeometry(0.14, 12, 8), new THREE.MeshStandardMaterial({ color: 0xffe2a8, emissive: 0xffd48a, emissiveIntensity: 3 }), x + 0.7, 4.3, z, false, false);
   const pl = new THREE.PointLight(0xffd7a0, 40, 26, 1.7); pl.position.set(x + 0.7, 4.0, z); scene.add(pl);
   lamps.push({ pl, bulb, base: 40 });
@@ -204,13 +233,14 @@ for (const r of ROOMS) {
 
 // ---------- props ----------
 function box(cx, cz, w, h, d, mat, y0 = 0, solid = true) {
-  addMesh(new THREE.BoxGeometry(w, h, d), mat, cx, y0 + h / 2, cz);
+  const m = addMesh(new THREE.BoxGeometry(w, h, d), mat, cx, y0 + h / 2, cz);
   if (solid) boxes.push([cx, cz, w / 2, d / 2]);
+  return m;
 }
 const mCloth = std(0x40485c, 1), mBed = std(0x6d5a4a, 0.8), mLinen = std(0xcfd2d8, 1), mDark = std(0x23262e, 0.6, 0.3);
 const mMetal = std(0x707782, 0.35, 0.8), mWoodProp = pbr('wood_floor_deck', 1, 1, { color: 0x8a6e52 });
 // flat: bed, table, wardrobe
-box(4.8, 3.2, 2.0, 0.5, 3.0, mBed); box(4.8, 3.0, 1.9, 0.18, 2.9, mLinen, 0.5); box(4.0, 2.0, 0.7, 0.14, 0.4, mLinen, 0.62, false);
+{ const b1 = box(4.8, 3.2, 2.0, 0.5, 3.0, mBed), b2 = box(4.8, 3.0, 1.9, 0.18, 2.9, mLinen, 0.5); place('old_bed_frame', 4.8, 3.1, Math.PI / 2, 1.1, [b1, b2]); } box(4.0, 2.0, 0.7, 0.14, 0.4, mLinen, 0.62, false);
 box(11.0, 13.2, 2.4, 0.9, 1.0, mWoodProp);          // flat desk (diary) at x~5.5? (placed via clue pos below)
 box(3.2, 12.2, 1.2, 2.2, 0.8, mWoodProp);            // wardrobe
 // shop counter + shelves
@@ -226,7 +256,7 @@ box(61.0, 36.0, 5.0, 0.9, 1.4, mWoodProp);
   const body = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.7, 0.5), std(0x3a2e24, 0.6)); body.castShadow = true;
   const dial = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.18), new THREE.MeshStandardMaterial({ color: 0x113311, emissive: 0x33ff66, emissiveIntensity: 1.6 })); dial.position.set(-0.3, 0.1, 0.26);
   const sp = new THREE.Mesh(new THREE.CircleGeometry(0.25, 20), std(0x111111, 0.9)); sp.position.set(0.45, 0, 0.26);
-  rd.add(body, dial, sp); rd.position.set(61.0, 1.25, 35.9); scene.add(rd);
+  rd.add(body, dial, sp); rd.position.set(61.0, 1.25, 35.9); scene.add(rd); place('vintage_radio_transceiver', 61.0, 35.95, Math.PI, 0.55, null).then(m => { if (m) { m.position.y = 0.9; rd.visible = false; } });
   const rl = new THREE.PointLight(0x55ff88, 3, 7, 2); rl.position.set(61, 1.6, 35.2); scene.add(rl);
 }
 // parked cars on the street
@@ -241,11 +271,12 @@ function car(cx, cz, rot, color) {
   }
   g.position.set(cx, 0, cz); g.rotation.y = rot; scene.add(g);
   boxes.push([cx, cz, 2.2, 1.0]);
+  place('covered_car', cx, cz, rot, 1.5, [g]);
 }
 car(24, 22.4, 0, 0x6b1f1f); car(58, 20.2, 0.05, 0x1f3a5e); car(40, 23.6, 0, 0x4a4a52);
 // crates, bins
-for (const [x, z] of [[16, 25.0], [17.2, 25.4], [44, 24.8], [70, 19.2]]) box(x, z, 1.0, 0.9, 1.0, mWoodProp);
-for (const [x, z] of [[35, 19.2], [75, 25]]) { addMesh(new THREE.CylinderGeometry(0.4, 0.34, 1.0, 12), mMetal, x, 0.5, z); boxes.push([x, z, 0.4, 0.4]); }
+for (const [x, z] of [[16, 25.0], [17.2, 25.4], [44, 24.8], [70, 19.2]]) { const m = box(x, z, 1.0, 0.9, 1.0, mWoodProp); place('cardboard_box_01', x, z, x * 1.7, 0.9, [m]); }
+for (const [x, z] of [[35, 19.2], [75, 25]]) { const m = addMesh(new THREE.CylinderGeometry(0.4, 0.34, 1.0, 12), mMetal, x, 0.5, z); boxes.push([x, z, 0.4, 0.4]); place('Barrel_01', x, z, 0, 1.0, [m]); }
 
 // ---------- sleepers ----------
 const sleepers = [];
@@ -260,7 +291,15 @@ function makeSleeper(x, z, ry, y0, name) {
   const bl = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.14, 0.7), std(0x3e4a66, 1)); bl.position.set(-0.15, 0.5, 0); bl.castShadow = true;
   g.add(mat, bl, body, head);
   g.position.set(x, y0, z); g.rotation.y = ry; scene.add(g);
-  const s = { g, head, body, name, turned: false, x, z }; sleepers.push(s); return s;
+  const s = { g, head, body, name, turned: false, x, z }; sleepers.push(s);
+  loadGLTF('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Michelle.glb').then(gl => {
+    const m = SkeletonUtils.clone(gl.scene); shade(m); m.scale.setScalar(1.0);
+    const mx = new THREE.AnimationMixer(m); const idle = gl.animations.find(a => /idle/i.test(a.name)) || gl.animations[0]; if (idle) mx.clipAction(idle).play(); mx.update(0.5);
+    const w = new THREE.Group(); m.rotation.x = -Math.PI / 2; m.rotation.z = Math.PI / 2; w.add(m);
+    const b = new THREE.Box3().setFromObject(w); w.position.set(0.1 - (b.min.x + b.max.x) / 2, 0.4 - b.min.y, -(b.min.z + b.max.z) / 2);
+    g.add(w); body.visible = false; head.children.forEach(c => c.visible = false); s.model = w;
+  }).catch(e => console.warn('sleeper model failed', e));
+  return s;
 }
 makeSleeper(54.0, 10.0, 0.4, 0, 'أمين المحل'); makeSleeper(66.0, 6.4, -0.3, 0.0, 'الصيدلي'); makeSleeper(16.0, 34.0, 1.0, 0, 'سائق التاكسي');
 
@@ -315,6 +354,15 @@ const watcher = new THREE.Group();
   watcher.traverse(o => { if (o.isMesh) o.castShadow = true; });
   watcher.userData = { head, arms, legs, eyes: [e1, e2] };
   watcher.visible = false; scene.add(watcher);
+  loadGLTF('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Xbot.glb').then(gl => {
+    const m = SkeletonUtils.clone(gl.scene); m.scale.setScalar(1.15);
+    const dark = new THREE.MeshStandardMaterial({ color: 0x08080b, roughness: 0.35, metalness: 0.1 });
+    m.traverse(o => { if (o.isMesh) { o.material = dark; o.castShadow = true; o.frustumCulled = false; } });
+    const mx = new THREE.AnimationMixer(m); const wk = gl.animations.find(a => a.name === 'walk') || gl.animations[0]; const act = mx.clipAction(wk); act.play(); act.timeScale = 0.55;
+    const eyeM2 = new THREE.MeshBasicMaterial({ color: 0xff2020 }); const hb = m.getObjectByName('mixamorigHead');
+    if (hb) { for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), eyeM2); e.position.set(sx * 0.05, 0.1, 0.1); hb.add(e); } const rl = new THREE.PointLight(0xff2020, 1.5, 4, 2); rl.position.set(0, 0.1, 0.2); hb.add(rl); }
+    for (const c of [...watcher.children]) c.visible = false; watcher.add(m); watcher.userData.mixer = mx; watcher.userData.model = m;
+  }).catch(e => console.warn('watcher model failed', e));
 }
 
 // ---------- audio ----------
@@ -507,6 +555,15 @@ $('helpB').onclick = () => $('help').classList.toggle('hidden');
   setInterval(() => { for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; } c.putImageData(img, 0, 0); }, 90);
 }
 
+// ---------- post-processing ----------
+let composer = null;
+if (!LOWQ) {
+  composer = new EffectComposer(renderer); composer.setPixelRatio(renderer.getPixelRatio());
+  composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.3, 0.5, 1.5); composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+  const rs = resize; addEventListener('resize', () => composer.setSize(innerWidth, innerHeight)); composer.setSize(innerWidth, innerHeight);
+}
 // ---------- boot ----------
 const playBtn = $('play');
 function ready() { playBtn.disabled = false; playBtn.textContent = 'ابدأ الليلة الأولى'; }
@@ -516,7 +573,8 @@ function loop(now) {
   requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (started) update(dt);
   else { camera.position.set(T2W(4), EYE, T2W(4)); camera.rotation.set(0, yaw, 0); }
-  renderer.render(scene, camera);
+  const wu = watcher.userData; if (wu.mixer && watcher.visible) wu.mixer.update(dt * (wu.on ? 1 : 0));
+  if (composer) composer.render(); else renderer.render(scene, camera);
 }
 playBtn.onclick = () => {
   audioInit(); resetNight(false); started = true; $('menu').classList.add('hidden');
@@ -526,7 +584,7 @@ playBtn.onclick = () => {
 };
 requestAnimationFrame(loop);
 window.__game = { THREE, scene, camera, P, items, sleepers, watcher, update, interact, get s() { return { clock, clues, night, ended, battery, caught, seen, near: near && near.id, yaw, pitch }; },
-  tp(x, z, y) { P.set(x, EYE, z); if (y !== undefined) yaw = y; }, set(k, v) { if (k === 'clock') clock = v; if (k === 'yaw') yaw = v; } };
+  tp(x, z, y) { P.set(x, EYE, z); if (y !== undefined) yaw = y; }, set(k, v) { if (k === 'clock') clock = v; if (k === 'yaw') yaw = v; if (k === 'pitch') pitch = v; } };
 </script>
 </body>
 </html>
